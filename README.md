@@ -54,6 +54,30 @@ Each paper is one HTML file in `research/`, served at `/research/<slug>`. The te
 - To add a paper: copy `who-is-calling.html`, change the sections and figures, and add a tile to `research/index.html`.
 - Paper 001 is `who-is-calling.html` (voice agents at healthcare's front door, the DIAL framework and the agentic healthcare proxy). A paper can use a call-transcript scrolly (`.lines` with `data-at` on each line) or the respondent dot grid (`data-dots`).
 
+### "Patients are not paperwork"
+
+`research/patients-are-not-paperwork.html` is a long-form piece with its own stylesheet and script (`research/pnp.css`, `research/pnp.js`). It does not use `research.css` or `research.js`.
+
+It is laid out as a form packet, and its look comes from the launch film and from real benefit forms: ruled form fields with a small printed label (the hero, each exhibit title, the case files), black redaction bars, what people wrote to Arul (paraphrased) set as bars of type, a checkbox with a red X, one highlighter colour, and heavy red serif for the big words. The sections are "exhibits" A to J, tracked by a solid black sticky bar.
+
+- **Keep it readable and keep it its own.** Body text is never faded, tinted light or hidden for effect. No uppercase letter-spaced labels, nothing rotated or stamped, no torn edges, drop shadows, grain or gradients. The house rules are at the top of `pnp.css`.
+- Every number and message is in the HTML. `pnp.js` grows the chart bars and lifts the redaction bars off three numbers as each figure is reached, fills the two unit grids from `data-cells`, checks the boxes on the checklist as its steps scroll past (`data-scrolly`, `data-at`), measures the checklist so the stylesheet can pin it at the middle of the screen (`--desk-h`), and types the search line on the end card. Motion is fail-safe: everything is visible by default and animates only once `pnp.js` marks a figure as reached.
+- Each case file ends with an outcome row (a yes/no box and a typed line) and has one highlighted sentence saying how it ended.
+- The figures come from Arul's own records and are stated for November 2026. The article gives shares, never a count of people, and says in words whom each share describes ("of the people who asked Arul for help"). Sign-up counts and the exact dates are confidential: do not add them here, in the page or in a commit message. Do not add a success rate, a national prevalence claim or the sum of program maximums; the source analysis rules each of those out.
+- The back matter is privacy, a note on the pictures, and sources only.
+- **Messages to Arul are paraphrased, never quoted.** Each bar of type (`.strip .said`) says in our words, in the third person, what a person wrote. It has no quotation marks and is not a `<blockquote>`, and the line under it begins "From a message to Arul" and says who sent it (age by decade, coverage). The lede and the Privacy note both tell the reader this. Do not put a person's own words back without their written permission.
+- **Pictures** (`assets/pnp/`) are stills from old U.S. government films held by the National Archives, found through [Destockd](https://www.destockd.com/), which cuts the FedFlix collection into single shots. They carry no captions. The back matter says what they are and that they do not show the people described. Each still is cropped square, made greyscale at 800px, and saved with its metadata stripped. On wide screens they sit in the margin (`.ill-r`, `.ill-l`); `.ill-back` is the small repeat of the first picture where the article returns to that story.
+
+  | File | Film | Shot on Destockd | Sources |
+  |---|---|---|---|
+  | `woman-at-desk.jpg` | "U.S.A", U.S. Information Agency, 1957 | `U.S.A` / `shot_009` | [Internet Archive](https://archive.org/details/306-2201), [National Archives 48657](https://catalog.archives.gov/id/48657) |
+  | `paper-stacks.jpg` | "The President Accounts", Treasury Bureau of Accounts, 1939 | `The President Accounts` / `shot_326` | [Internet Archive](https://archive.org/details/FedFlix.President.Accounts), [National Archives 7476](https://catalog.archives.gov/id/7476) |
+  | `switchboard.jpg` | "Welcome Home", Army Signal Corps with the Veterans Administration, 1945 | `WELCOME HOME` / `shot_115` | [Internet Archive](https://archive.org/details/111-m-1226-r2), [National Archives 35919](https://catalog.archives.gov/id/35919) |
+  | `open-road.jpg` | "Library Stock Shot #681", U.S. Information Agency, 1950s | `LIBRARY STOCK SHOT #681` / `shot_004` | [Internet Archive](https://archive.org/details/306-lss-681-r1), [National Archives 58058](https://catalog.archives.gov/id/58058) |
+
+  Before adding a picture, open the film's National Archives record and read its "Use" line. On December 13, 2026 the two Information Agency films were marked "possibly restricted" only under Public Law 101-246, the rule that held the agency's films back from release inside the U.S. for 12 years, and the other two were marked "undetermined". Stills from films marked "possibly restricted: copyright" were left out. The Archives does not confirm the copyright status of any item, and none of these records clears the rights of the people shown.
+- **Privacy rules for this page:** nobody is named; ages are by decade; no town, state, employer, hospital, insurer or charity name; dates are intervals; messages are paraphrased, not quoted. Keep to these if a story is added or changed.
+
 ## Email list
 
 The "Join our email list" band posts `{name, email, website, source}` as JSON to the Arul orchestrator's public

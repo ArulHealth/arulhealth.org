@@ -530,3 +530,38 @@ sup.ref a:hover { text-decoration: underline; }
 [data-tip] { cursor: default; }
 
 @media print { .site-header, .paper-nav, .site-footer, .scroll-cue { display: none; } .step { opacity: 1; min-height: 0; } .scrolly-fig { position: static; } }
+
+/* ---------- Index tile for "Patients are not paperwork" ----------
+   That article has its own look (a form packet: ruled fields, redaction bars,
+   plain Helvetica labels, one red; see pnp.css), and its tile keeps it, so it
+   drops the shared mono labels and the arrow. A second feature tile sits
+   beside it as .is-side. */
+.tile-pnp { --tile-bg: #e9e9e9; --tile-ink: #0a0a0a; --tile-rule: #0a0a0a; border-width: 2px; border-radius: 0; }
+.tile-pnp::after, .tile-pnp .tile-art::before { display: none; }
+.tile-pnp h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; color: #e23a36; font-size: clamp(44px, 6.2vw, 88px); line-height: .9; letter-spacing: -0.025em; max-width: 9ch; }
+.tile-pnp p { opacity: 1; max-width: 56ch; }
+.tile-pnp .label, .tile-pnp .tile-badge, .tile-pnp .tile-meta, .tile-pnp .tile-go { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: none; letter-spacing: 0; opacity: 1; }
+.tile-pnp .label { font-size: 13px; line-height: 18px; }
+.tile-pnp .tile-badge { background: #0a0a0a; color: #fff; border-color: #0a0a0a; border-radius: 0; font-size: 13px; font-weight: 700; }
+.tile-pnp .tile-meta { font-size: 14px; line-height: 20px; color: #3b3b3b; }
+.tile-pnp .tile-go { font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.tile-pnp .tile-go::after { content: none; }
+/* The bars are an ordinary block in the tile's column, between the label row
+   and the title, so the title can never run over them (they used to be a
+   background layer, and a tall title climbed into it). The top margin keeps
+   them clear of the label row. If a tile is ever too short for everything,
+   the bars are the part that gives way: they are cut short, the text is not. */
+.tile-pnp .tile-art { position: static; z-index: auto; flex: 0 1 auto; min-height: 0; overflow: hidden; display: grid; align-content: start; gap: 10px; margin: 42px 0 30px; }
+.tile-pnp .tile-art i { display: block; height: 16px; width: var(--w); background: #0a0a0a; }
+a.tile-pnp:hover, a.tile-pnp:focus-visible { box-shadow: inset 0 0 0 3px #0a0a0a; }
+.tile-feature.is-side { grid-column: span 4; padding: 32px; }
+.tile-feature.is-side .tile-top { top: 26px; left: 32px; right: 32px; }
+.tile-feature.is-side h2 { font-size: clamp(28px, 2.6vw, 38px); }
+.tile-feature.is-side p { font-size: 15px; line-height: 23px; }
+@media (max-width: 1000px) { .tile-feature.is-side { grid-column: span 6; grid-row: span 3; } }
+@media (max-width: 640px) {
+  .tile-feature.is-side { grid-column: auto; grid-row: auto; min-height: 420px; padding: 28px 24px; }
+  .tile-feature.is-side .tile-top { left: 24px; right: 24px; }
+  .tile-pnp .tile-art { gap: 8px; margin: 44px 0 24px; }
+  .tile-pnp .tile-art i { height: 13px; }
+}

@@ -1,0 +1,411 @@
+/* arulhealth.org/research/patients-are-not-paperwork
+   "Patients are not paperwork." A long-form piece laid out as the thing it
+   is about: a form packet. Its look is taken from the launch film and from
+   real benefit forms, and from nothing else:
+
+     - ruled form fields with a small printed label in the corner (the hero,
+       every exhibit title, the three-number rows, the case files)
+     - black redaction bars where a name would be
+     - what people wrote to Arul, in our words, set as bars of type: black
+       on the page, white on the black section, like the strips in the film
+     - a checkbox with a red X (plan type, the checklist, each case outcome)
+     - one highlighter colour, used once per case, on the sentence that says
+       how it ended (the film highlights its denial letter the same way)
+     - heavy red serif for the big words
+
+   Type: DM Serif Display for the big words; Helvetica/Arial for everything
+   printed on the form; Courier Prime only for what was typed in (the date,
+   case details, the work log).
+
+   House rules for this file:
+     - Body text is never faded, tinted light or hidden for effect. No
+       opacity on text. Motion is limited to bars growing, redaction bars
+       lifting off three numbers, and boxes being checked.
+     - No uppercase letter-spaced labels, nothing rotated or stamped, no torn
+       edges, drop shadows, grain or gradients.
+     - Every number is written in the HTML. pnp.js only reveals and animates;
+       with JS off the page reads top to bottom with nothing hidden.
+     - Scroll performance: no backdrop blur, no fixed overlays, no overflow
+       on <html>, and nothing loops while it is off screen. */
+
+.pnp-body { background: #e9e9e9; }
+.site-header.is-static { position: relative; top: 0; background: #fcfcfc; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+.pnp {
+  --paper: #e9e9e9;      /* the film's grey */
+  --sheet: #fbfbfb;      /* a form on the grey */
+  --ink: #0a0a0a;
+  --ink2: #3b3b3b;       /* notes and captions: 9:1 on the sheet */
+  --ink3: #5e5e5e;       /* hatching only */
+  --hair: #b9b9b9;
+  --red: #e23a36;        /* big type and marks only */
+  --red-ink: #b51d19;    /* red at text sizes */
+  --mark: #bcdcff;       /* highlighter */
+  --serif: "DM Serif Display", "Playfair Display", Georgia, "Times New Roman", serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --typed: "Courier Prime", "Courier New", Courier, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 19px;
+  line-height: 1.58;
+}
+.pnp h1, .pnp h2, .pnp h3, .pnp h4 { font-family: var(--sans); color: var(--ink); font-weight: 700; letter-spacing: 0; text-wrap: balance; }
+.pnp a { color: inherit; }
+
+.pnp .col { position: relative; max-width: 728px; margin-inline: auto; padding-inline: 24px; }
+.pnp .wide { max-width: 1168px; margin-inline: auto; padding-inline: 24px; }
+.pnp .col > p { margin-top: 22px; text-wrap: pretty; }
+.pnp .col > p.first { font-size: clamp(22px, 2.1vw, 27px); line-height: 1.4; }
+.pnp .col > p.kicker { font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); line-height: 1.16; letter-spacing: -0.01em; margin-top: 36px; }
+.pnp sup.ref { font: 700 .62em/1 var(--sans); margin-left: 1px; }
+.pnp sup.ref a { color: var(--red-ink); text-decoration: none; padding: 0 1px; }
+.pnp sup.ref a:hover { text-decoration: underline; }
+
+/* Redaction bar: a black block where a name would be */
+.pnp .redact { display: inline-block; height: 1.02em; width: var(--w, 8ch); background: var(--ink); vertical-align: -0.16em; }
+
+/* Motion is fail-safe: every bar and number is in its final, visible state by
+   default. pnp.js adds .in when a figure is reached, and only then does the
+   animation play. If .in never arrives, nothing is left hidden. */
+@keyframes growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes growy { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes lift { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* A number that a redaction bar lifts off as its row is reached */
+.pnp .rd { position: relative; display: inline-block; }
+.js .pnp .in .rd::after { content: ""; position: absolute; inset: -1px -8px; background: var(--ink); transform-origin: 100% 50%; animation: lift .8s var(--ease) both; animation-delay: calc(var(--n, 0) * 140ms + 250ms); }
+@media (prefers-reduced-motion: reduce) { .js .pnp .in .rd::after { display: none; } }
+
+/* Checkbox. With .on it carries a red X from corner to corner. */
+.pnp .box { box-sizing: border-box; display: inline-block; width: 15px; height: 15px; border: 2px solid currentColor; vertical-align: -2px; margin: 0 7px 0 2px; position: relative; }
+.pnp .box.on::after { content: ""; position: absolute; inset: -2px; background: linear-gradient(45deg, transparent 44%, var(--red) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--red) 44% 56%, transparent 56%); }
+.pnp .opt { display: inline-block; white-space: nowrap; margin-right: 16px; font-family: var(--sans); }
+
+/* Highlighter */
+.pnp mark { background: var(--mark); color: inherit; padding: .1em .14em; margin: 0 -.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* =====================================================================
+   Hero: the article filed on a member appeal form
+   ===================================================================== */
+.pnp-hero { padding: 32px 0 64px; }
+.pnp-hero-in { max-width: 1168px; margin-inline: auto; padding-inline: 24px; }
+.hero-top { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); font: 400 14px/20px var(--sans); }
+.hero-top span:first-child { font-weight: 700; }
+.hero-top span:last-child { text-align: right; }
+.form-instr { margin: 24px 0 10px; font: italic 700 clamp(15px, 1.45vw, 19px)/1.3 var(--sans); }
+.form-instr em { font-weight: 400; }
+.form { display: grid; grid-template-columns: 1.1fr 1fr .9fr; border: 2px solid var(--ink); background: var(--sheet); }
+.form .cell { border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 8px 14px 12px; min-height: 72px; min-width: 0; }
+.form .cell.end { border-right: 0; }
+.form .lab { display: block; font: 400 13px/18px var(--sans); }
+.form .val { display: block; margin-top: 8px; font: 400 clamp(16px, 1.45vw, 19px)/24px var(--typed); }
+.form .val .opt { font-size: clamp(15px, 1.35vw, 17px); }
+.form .c-last { grid-column: 2 / 4; }
+.form .c-reason { grid-column: 1 / -1; border-bottom: 0; border-right: 0; padding: 10px 18px 28px; }
+.pnp .pnp-hero h1 { margin-top: 10px; font: 400 clamp(46px, 9vw, 140px)/.9 var(--serif); letter-spacing: -0.026em; color: var(--red); }
+.pnp-hero .dek { margin-top: 30px; max-width: 37em; font-size: clamp(19px, 1.7vw, 23px); line-height: 1.45; }
+.pnp-hero .next { display: inline-block; margin-top: 14px; padding-block: 11px; font: italic 400 16px/22px var(--sans); text-decoration: underline; text-underline-offset: 3px; }
+.pnp-hero .next:hover { color: var(--red-ink); }
+/* the three bars on the form are drawn on as the page opens */
+.js .pnp-hero .redact { transform-origin: 0 50%; animation: wipe .7s var(--ease) both; animation-delay: calc(var(--n, 0) * 160ms + 200ms); }
+@keyframes wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 760px) {
+  .pnp-hero { padding: 24px 0 48px; }
+  .form { grid-template-columns: 1fr 1fr; }
+  .form .c-date { grid-column: 1 / -1; border-right: 0; }
+  .form .c-id { border-right: 2px solid var(--ink); }
+  .form .c-plan { border-right: 0; }
+  .form .c-first { border-right: 2px solid var(--ink); }
+  .form .c-last { grid-column: auto; }
+  .form .cell { min-height: 74px; padding: 8px 10px 12px; }
+  .form .c-reason { padding: 10px 12px 24px; }
+}
+
+/* =====================================================================
+   Sticky exhibit bar (solid black: no blur, so it never flickers)
+   ===================================================================== */
+.pbar { position: sticky; top: 0; z-index: 40; background: var(--ink); color: #fff; }
+.pbar-in { display: flex; align-items: center; gap: 18px; height: 48px; max-width: 1512px; margin-inline: auto; padding-inline: 24px; }
+.pbar .home { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 44px; font: 700 14px/20px var(--sans); color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.pbar .home:hover { text-decoration-thickness: 2px; }
+.pbar ol { display: flex; gap: 2px; flex: 1; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.pbar ol::-webkit-scrollbar { display: none; }
+.pbar ol a { display: inline-flex; align-items: center; gap: 7px; height: 48px; padding: 0 10px; font: 400 14px/20px var(--sans); white-space: nowrap; color: #d0d0d0; text-decoration: none; }
+.pbar ol a b { font-weight: 700; }
+.pbar ol a:hover { color: #fff; }
+.pbar ol a[aria-current="true"] { color: #fff; box-shadow: inset 0 -4px 0 var(--red); }
+@media (max-width: 640px) { .pbar-in { padding-inline: 14px; gap: 10px; } }
+
+/* =====================================================================
+   Body
+   ===================================================================== */
+.pnp-article section[id] { scroll-margin-top: 64px; }
+.lede { padding-top: 96px; }
+.ex { padding-top: 136px; }
+/* Each exhibit title is filled into a form field, like the hero's "Reason for appeal" */
+.ex-head { width: calc(100% - 48px); max-width: 1120px; margin-inline: auto; border: 2px solid var(--ink); background: var(--sheet); padding: 10px 18px 30px; }
+.ex-tag { display: block; font: 400 13px/18px var(--sans); }
+.pnp .ex-head h2 { margin-top: 10px; font: 400 clamp(46px, 9vw, 140px)/.9 var(--serif); letter-spacing: -0.026em; color: var(--red); max-width: 12ch; }
+.ex-head + .col > p:first-child { margin-top: 44px; }
+.pnp h3.sub { margin-top: 56px; font: 700 22px/28px var(--sans); }
+@media (max-width: 760px) { .lede { padding-top: 64px; } .ex { padding-top: 96px; } .pnp { font-size: 17px; } .ex-head { padding: 9px 12px 22px; } }
+
+/* Three numbers in a ruled row, each under a bar until it is reached */
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 48px; border: 2px solid var(--ink); background: var(--sheet); }
+.figs > div { padding: 24px 22px 26px; min-width: 0; }
+.figs > div + div { border-left: 2px solid var(--ink); }
+.figs b { display: block; font: 400 clamp(56px, 7.4vw, 112px)/.92 var(--serif); letter-spacing: -0.02em; }
+.figs span.t { display: block; margin-top: 16px; font-size: 16.5px; line-height: 24px; max-width: 28ch; }
+@media (max-width: 760px) { .figs { grid-template-columns: 1fr; } .figs > div { padding: 20px 16px 22px; } .figs > div + div { border-left: 0; border-top: 2px solid var(--ink); } }
+
+/* Messages to Arul, paraphrased (never quoted, so no quotation marks and no
+   <blockquote>): each line is its own bar of type */
+.strip { margin: 34px 0 0; }
+.strip .said { margin: 0; font: 400 clamp(19px, 1.9vw, 24px)/1.66 var(--sans); }
+.strip .said span { background: var(--ink); color: #fff; padding: .17em .5em .15em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.strip figcaption { margin-top: 8px; font: 400 14.5px/20px var(--sans); color: var(--ink2); }
+.strip figcaption b { font-weight: 700; color: var(--ink); margin-right: 8px; }
+.strips { display: grid; gap: 24px; margin-top: 34px; }
+.strips .strip { margin-top: 0; }
+
+/* Figures */
+.fig { margin: 56px 0 0; padding: 22px 28px 24px; background: var(--sheet); border: 2px solid var(--ink); }
+.fig-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); font: 400 14px/20px var(--sans); }
+.fig-top span:first-child { font-weight: 700; }
+.fig-top span:last-child { color: var(--ink2); }
+.pnp .fig-title { margin-top: 18px; font: 700 clamp(19px, 1.9vw, 24px)/1.25 var(--sans); max-width: 42ch; text-wrap: balance; }
+.fig-note { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14.5px; line-height: 22px; color: var(--ink2); }
+.fig-key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 14.5px; line-height: 20px; }
+.fig-key span { display: inline-flex; align-items: center; gap: 8px; }
+.fig-key i { width: 14px; height: 14px; flex-shrink: 0; }
+@media (max-width: 640px) { .fig { padding: 18px 16px 18px; margin-top: 44px; } }
+
+/* swatches shared by the grids and their keys */
+.k-ink { background: var(--ink); }
+.k-red { background: var(--red); }
+.k-open { background: #fff; outline: 2px solid var(--ink); outline-offset: -2px; }
+.k-hatch { background: repeating-linear-gradient(135deg, var(--ink3) 0 1.5px, transparent 1.5px 4.5px); outline: 1px solid var(--ink3); outline-offset: -1px; }
+
+/* Horizontal bars. --v is the fill as a share of the track. */
+.hb { display: grid; gap: 11px; margin-top: 24px; }
+.hb-row { display: grid; grid-template-columns: minmax(0, var(--lab, 230px)) minmax(0, 1fr) 58px; gap: 14px; align-items: center; font-size: 16px; line-height: 21px; }
+.hb-row small { display: block; font-size: 14px; line-height: 19px; color: var(--ink2); }
+.hb-track { height: 24px; border-left: 2px solid var(--ink); }
+.hb-fill { display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--ink); transform-origin: 0 50%; }
+.hb-row.key .hb-fill { background: var(--red); }
+.hb-val { font: 700 16px/20px var(--sans); font-variant-numeric: tabular-nums; text-align: right; }
+.js .pnp .fig.in .hb-fill { animation: growx .9s var(--ease) both; animation-delay: calc(var(--n, 0) * 70ms); }
+@media (max-width: 640px) { .hb-row { grid-template-columns: minmax(0, 1fr) 50px; row-gap: 5px; } .hb-row > span:first-child { grid-column: 1 / -1; } }
+
+/* Unit grids: 384 funds, 100 denials */
+.cells { display: grid; grid-template-columns: repeat(var(--cols, 32), minmax(0, 1fr)); gap: 3px; margin-top: 24px; }
+.cells i { aspect-ratio: 1; }
+.cells.c100 { --cols: 20; gap: 5px; max-width: 760px; }
+@media (max-width: 640px) { .cells { --cols: 16; } .cells.c100 { --cols: 10; gap: 4px; } }
+
+/* Hour-of-day histogram. --v is the bar height as a share of the tallest hour. */
+.hrs-wrap { margin-top: 26px; }
+.hrs-open { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; }
+.hrs-open span { grid-column: 10 / 18; padding: 3px 0 5px; border: 2px solid var(--ink); border-bottom: 0; font: 400 13.5px/16px var(--sans); text-align: center; white-space: nowrap; overflow: hidden; }
+.hrs { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: end; gap: 3px; height: 230px; border-bottom: 2px solid var(--ink); }
+.hrs i { display: block; height: calc(var(--v) * 1%); min-height: 2px; background: var(--ink); transform-origin: 50% 100%; }
+.hrs i.night { background: var(--red); }
+.hrs-axis { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; margin-top: 6px; font: 400 13.5px/16px var(--sans); color: var(--ink2); }
+.hrs-axis span { white-space: nowrap; }
+.js .pnp .fig.in .hrs i { animation: growy .8s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
+@media (max-width: 640px) { .hrs { height: 170px; gap: 2px; } .hrs-open, .hrs-axis { gap: 2px; } .hrs-open span, .hrs-axis { font-size: 12.5px; } }
+
+/* The clock: four days on one line */
+.days { position: relative; margin: 96px 0 112px; height: 4px; background: var(--ink); }
+.days .late { position: absolute; top: -9px; height: 22px; left: calc(var(--a) / var(--max) * 100%); width: calc((var(--b) - var(--a)) / var(--max) * 100%); background: repeating-linear-gradient(135deg, var(--red) 0 3px, transparent 3px 7px); transform-origin: 0 50%; }
+.days .late b { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); font: 700 15px/18px var(--sans); color: var(--red-ink); white-space: nowrap; }
+.days ol { margin: 0; padding: 0; list-style: none; }
+.days li { position: absolute; left: calc(var(--d) / var(--max) * 100%); top: 2px; width: 0; }
+.days li::before { content: ""; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; background: var(--ink); }
+.days li.key::before { background: var(--red); }
+.days li div { position: absolute; bottom: 22px; left: -7px; width: 220px; font-size: 15px; line-height: 20px; }
+.days li.dn div { bottom: auto; top: 22px; }
+.days li.end div { left: auto; right: -7px; text-align: right; }
+.days li b { display: block; font: 700 15px/20px var(--sans); }
+.js .pnp .fig.in .days .late { animation: growx 1s var(--ease) .3s both; }
+@media (max-width: 760px) {
+  .days { height: auto; background: none; margin: 24px 0 8px; border-left: 4px solid var(--ink); }
+  .days .late { display: none; }
+  .days li, .days li.dn, .days li.end { position: relative; left: auto; top: auto; width: auto; padding: 0 0 22px 22px; }
+  .days li::before { left: -9px; top: 3px; }
+  .days li div, .days li.dn div, .days li.end div { position: static; width: auto; text-align: left; }
+}
+
+/* Call log: white on black, like the photocopied form in the film */
+.calls { margin: 22px 0 0; padding: 0; list-style: none; counter-reset: call; background: var(--ink); color: #fff; }
+.calls li { counter-increment: call; display: grid; grid-template-columns: 30px minmax(0, 260px) minmax(0, 1fr); gap: 14px; padding: 13px 18px; border-bottom: 1px solid #777; font-size: 16.5px; line-height: 24px; }
+.calls li:last-child { border-bottom: 0; }
+.calls li::before { content: counter(call) "."; font-weight: 700; }
+.calls .who { font-weight: 700; }
+@media (max-width: 640px) { .calls li { grid-template-columns: 24px minmax(0, 1fr); padding: 12px 12px; row-gap: 2px; } .calls .res { grid-column: 2; } }
+
+/* Case files: one filled-in form per person */
+.case { margin: 64px 0 0; }
+.case-no { margin: 0 0 10px; font: italic 700 17px/1.3 var(--sans); }
+.case-sheet { background: var(--sheet); border: 2px solid var(--ink); color: var(--ink); }
+.case-meta { display: grid; grid-template-columns: 1.1fr .6fr 1fr 1.4fr; margin: 0; border-bottom: 2px solid var(--ink); }
+.case-meta > div { padding: 8px 14px 12px; border-right: 2px solid var(--ink); min-width: 0; }
+.case-meta > div:last-child { border-right: 0; }
+.case dt { font: 400 13px/18px var(--sans); }
+.case dd { margin: 6px 0 0; font: 400 16px/22px var(--typed); }
+.pnp .case h3 { margin: 28px 28px 0; font: 400 clamp(28px, 3.4vw, 44px)/1.04 var(--serif); letter-spacing: -0.012em; max-width: 20ch; }
+.case-sheet > p { margin: 18px 28px 0; font-size: 17.5px; line-height: 28px; max-width: 62ch; color: var(--ink); }
+.case .strip { margin: 24px 28px 0; }
+/* How it ended: a yes/no box and a typed line, in place of a verdict */
+.case-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); margin: 30px 0 0; border-top: 2px solid var(--ink); }
+.case-out > div { padding: 8px 14px 14px; min-width: 0; }
+.case-out > div + div { border-left: 2px solid var(--ink); }
+.case-out .opt { font-size: 16px; line-height: 22px; }
+.case-out > div:last-child dd { font-weight: 700; }
+@media (max-width: 760px) {
+  .case-meta { grid-template-columns: 1fr 1fr; }
+  .case-meta > div:nth-child(2) { border-right: 0; }
+  .case-meta > div:nth-child(-n+2) { border-bottom: 2px solid var(--ink); }
+  .pnp .case h3, .case-sheet > p, .case .strip { margin-left: 16px; margin-right: 16px; }
+  .pnp .case h3 { margin-top: 22px; }
+  .case-out { grid-template-columns: 1fr; }
+  .case-out > div + div { border-left: 0; border-top: 2px solid var(--ink); }
+}
+
+/* The paperwork: a checklist that stays put while the steps scroll past.
+   pnp.js checks one more box at each step. On wide screens the checklist is
+   pinned at the middle of the screen (the area under the 48px exhibit bar),
+   beside the step being read: pnp.js measures it and sets --desk-h, and 560px
+   is the fallback. On phones it stays pinned under the bar instead. */
+.scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 72px; margin-top: 56px; align-items: start; }
+.desk { position: sticky; top: max(72px, calc(50vh + 24px - var(--desk-h, 560px) / 2)); background: var(--ink); color: #fff; padding: 26px 30px 22px; }
+.desk-instr { font: italic 700 clamp(16px, 1.5vw, 20px)/1.3 var(--sans); }
+.desk-instr em { font-weight: 400; }
+.chk { margin: 16px 0 0; padding: 0; list-style: none; border: 1px solid #fff; }
+.chk li { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid #fff; font: 400 clamp(17px, 1.75vw, 23px)/1.3 var(--sans); }
+.chk li:last-child { border-bottom: 0; }
+.chk .box { flex-shrink: 0; width: 19px; height: 19px; margin: 0; }
+.chk .box::after { content: ""; position: absolute; inset: -2px; background: linear-gradient(45deg, transparent 44%, var(--red) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--red) 44% 56%, transparent 56%); }
+.chk em { font-style: normal; font-weight: 700; color: #ff7a75; margin-left: 6px; }
+.js .pnp .chk li:not(.on) .box::after { display: none; }
+.js .pnp .chk li:not(.on) em { visibility: hidden; }
+.desk-n { margin-top: 14px; font: 400 14.5px/20px var(--sans); }
+.steps { display: grid; }
+.step { min-height: 76vh; display: flex; flex-direction: column; justify-content: center; }
+.step:first-child { min-height: 52vh; justify-content: flex-start; padding-top: 16px; }
+/* the last step is tall enough for the checklist to stay centred beside it */
+.step:last-child { min-height: max(76vh, calc(var(--desk-h, 560px) + 56px)); }
+.step .lab { font: italic 400 16px/22px var(--sans); color: var(--ink2); }
+.pnp .step h3 { margin-top: 8px; font: 400 clamp(30px, 3.2vw, 44px)/1.02 var(--serif); letter-spacing: -0.012em; }
+.step p { margin-top: 14px; font-size: 17.5px; line-height: 28px; }
+@media (max-width: 900px) {
+  .scrolly { grid-template-columns: 1fr; gap: 0; }
+  /* pinned under the exhibit bar, kept short so it covers little of the text */
+  .desk { top: 48px; z-index: 2; padding: 12px 14px 10px; }
+  .desk-instr { display: none; }
+  .chk { margin-top: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; border: 0; }
+  .chk li { align-items: flex-start; gap: 8px; padding: 4px 0; border-bottom: 0; font-size: 14px; line-height: 19px; }
+  .chk .box { width: 14px; height: 14px; margin-top: 2px; }
+  .chk em { display: block; margin-left: 0; }
+  .desk-n { margin-top: 6px; font-size: 13px; line-height: 18px; }
+  .step, .step:first-child { min-height: 66vh; justify-content: flex-start; padding: 26px 0 0; }
+  .step:last-child { min-height: 46vh; }
+}
+
+/* The toll: black, with the messages on white bars */
+.toll { margin-top: 136px; padding: 120px 0 128px; background: var(--ink); color: #fff; }
+.toll .ex-head { border-color: #fff; background: transparent; }
+.toll .col > p { color: #f2f2f2; }
+.toll .strip .said span { background: #fff; color: var(--ink); }
+.toll .strip figcaption { color: #dcdcdc; }
+.toll .strip figcaption b { color: #fff; }
+.toll .figs { border-color: #fff; background: transparent; }
+.toll .figs > div + div { border-color: #fff; }
+.toll .figs b { color: #fff; }
+.js .pnp .toll .in .rd::after { background: #fff; }
+/* the case file inside it is still a light sheet with dark type */
+.toll .case-sheet { border-color: #fff; }
+.toll .case .strip .said span { background: var(--ink); color: #fff; }
+.toll .case .strip figcaption { color: var(--ink2); }
+.toll .case .strip figcaption b { color: var(--ink); }
+@media (max-width: 760px) { .toll { margin-top: 96px; padding: 88px 0 96px; } }
+
+/* The national record */
+.record { margin: 44px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.record li { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 12px 40px; padding: 24px 0 26px; border-bottom: 2px solid var(--ink); }
+.record b { font: 400 clamp(44px, 5.4vw, 76px)/.92 var(--serif); letter-spacing: -0.02em; }
+.record span { font-size: 17.5px; line-height: 27px; align-self: center; max-width: 54ch; }
+@media (max-width: 760px) { .record li { grid-template-columns: 1fr; padding: 20px 0 22px; } }
+
+/* Our own record: a typed work log */
+.ledger { width: 100%; margin-top: 22px; border-collapse: collapse; font-size: 16.5px; line-height: 24px; }
+.ledger td { padding: 11px 0; border-bottom: 1px solid var(--hair); vertical-align: baseline; }
+.ledger td:first-child { width: 190px; padding-right: 20px; font: 700 clamp(21px, 2.2vw, 27px)/1.1 var(--typed); white-space: nowrap; }
+.ledger td small { display: block; font-size: 14.5px; line-height: 21px; color: var(--ink2); }
+.ledger tr.rule td { border-bottom: 2px solid var(--ink); padding: 0; height: 10px; }
+.ledger tr.sum td:first-child { color: var(--red-ink); }
+.ledger tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) { .ledger td:first-child { width: 118px; padding-right: 12px; } .ledger { font-size: 15.5px; } }
+
+.pnp .col > p.pledge { margin-top: 40px; font: 400 clamp(30px, 4vw, 54px)/1.06 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+.pnp .pledge em { font-style: normal; color: var(--red); }
+
+/* =====================================================================
+   End card: the film's last frame, kept short (a sign-off, not a screen)
+   ===================================================================== */
+.pnp-end { margin-top: 136px; padding: 64px 24px 72px; display: grid; align-content: center; justify-items: center; gap: 0; background: #e9e9e9; text-align: center; border-top: 2px solid var(--ink); }
+.search { display: inline-flex; align-items: center; gap: 12px; min-width: min(560px, 100%); padding: 13px 20px; border-radius: 12px; background: #3d3d3d; color: #f2f2f0; font: 400 clamp(15px, 1.6vw, 19px)/1.3 "Inter", var(--sans); text-align: left; }
+.search svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: #b9b9b6; stroke-width: 2; }
+.search .caret { display: inline-block; width: 1.5px; height: 1.15em; margin-left: 1px; background: #f2f2f0; vertical-align: -0.18em; animation: blink 1s steps(1) infinite; }
+.search.paused .caret { animation-play-state: paused; }
+@keyframes blink { 50% { opacity: 0; } }
+.pnp .end-line { margin-top: 40px; font: 400 clamp(16px, 1.4vw, 18px)/1.4 "Inter", var(--sans); color: var(--ink); }
+.end-sig { margin-top: 14px; display: flex; gap: 56px; justify-content: center; font: 400 clamp(14px, 1.1vw, 15px)/1.4 "Inter", var(--sans); color: var(--ink2); }
+.end-cta { display: inline-flex; align-items: center; margin: 36px 0 0; min-height: 52px; padding: 14px 28px; background: var(--ink); color: #fff !important; font: 700 16px/20px var(--sans); text-decoration: none; }
+.end-cta:hover { background: var(--red-ink); }
+
+/* =====================================================================
+   Back matter: how this was reported, sources
+   ===================================================================== */
+.back { background: var(--sheet); border-top: 2px solid var(--ink); padding: 88px 0 104px; font-size: 16.5px; line-height: 26px; }
+.pnp .back h2 { font: italic 700 clamp(20px, 2vw, 26px)/1.25 var(--sans); padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+.pnp .back h3 { margin-top: 44px; font: 700 20px/26px var(--sans); }
+.back p { margin-top: 14px; }
+.back ul { margin: 14px 0 0; padding-left: 20px; list-style: square; display: grid; gap: 8px; }
+.back ol.refs { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 10px; font-size: 15px; line-height: 22px; }
+.back ol.refs li { counter-increment: r; display: grid; grid-template-columns: 30px minmax(0, 1fr); scroll-margin-top: 72px; }
+.back ol.refs li::before { content: counter(r) "."; font-weight: 700; color: var(--red-ink); }
+.back ol.refs li:target { background: #fff; outline: 2px solid var(--ink); outline-offset: 4px; }
+.back a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.back a:hover { color: var(--red-ink); }
+.back .fine { margin-top: 40px; font-size: 14.5px; line-height: 21px; color: var(--ink2); }
+
+@media (prefers-reduced-motion: reduce) { .pnp .hb-fill, .pnp .hrs i, .pnp .days .late, .pnp-hero .redact { animation: none !important; } }
+@media print { .site-header, .pbar, .site-footer, .pnp-hero .next, .search, .end-cta { display: none; } .desk { position: static; } .step { min-height: 0; } }
+
+/* ---------- Pictures ----------
+   Stills from old U.S. government films in the National Archives (the films
+   are listed in the README). They carry no captions; the back matter says
+   what they are and that they do not show the people described. On wide
+   screens they sit in the margin beside the column, anchored to the paragraph
+   they follow. Below 1260px each is a block in the column. .ill-back is the
+   small repeat of the first picture where the article returns to that story;
+   below 1260px the paragraph wraps around it. */
+.ill { margin: 34px 0 0; max-width: 420px; }
+.ill img { display: block; width: 100%; height: auto; }
+.toll .ill img { outline: 1px solid #5e5e5e; }
+.ill-back { float: left; width: 104px; margin: 7px 18px 6px 0; }
+@media (min-width: 700px) and (max-width: 1259px) {
+  .ill { max-width: 340px; }
+  .ill-back { width: 128px; }
+}
+@media (min-width: 1260px) {
+  .ill { position: absolute; float: none; width: clamp(232px, calc(50vw - 404px), 320px); max-width: none; margin: 28px 0 0; }
+  .ill-r { left: calc(100% + 8px); }
+  .ill-l { right: calc(100% + 8px); }
+  .ill-top { top: 0; }
+  .ill-back { width: 176px; }
+}
+@media print { .ill { position: static; } }
