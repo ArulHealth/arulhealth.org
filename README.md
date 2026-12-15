@@ -58,6 +58,8 @@ Each paper is one HTML file in `research/`, served at `/research/<slug>`. The te
 
 `research/patients-are-not-paperwork.html` is a long-form piece with its own stylesheet and script (`research/pnp.css`, `research/pnp.js`). It does not use `research.css` or `research.js`.
 
+Its link preview image (`og:image`, shown when the link is pasted into Slack, iMessage, LinkedIn or X) is `assets/pnp/share-card.jpg`, 1200x675. Images are cached for 30 days, so a replacement needs a new file name.
+
 It is laid out as a form packet, and its look comes from the launch film and from real benefit forms: ruled form fields with a small printed label (the hero, each exhibit title, the case files), black redaction bars, what people wrote to Arul (paraphrased) set as bars of type, a checkbox with a red X, one highlighter colour, and heavy red serif for the big words. The sections are "exhibits" A to J, tracked by a solid black sticky bar.
 
 - **Keep it readable and keep it its own.** Body text is never faded, tinted light or hidden for effect. No uppercase letter-spaced labels, nothing rotated or stamped, no torn edges, drop shadows, grain or gradients. The house rules are at the top of `pnp.css`.
